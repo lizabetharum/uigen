@@ -1,0 +1,69 @@
+import { Loader2, FilePlus, FileEdit, Eye, FileX, FolderInput } from "lucide-react";
+
+interface ToolInvocationDisplayProps {
+  toolInvocation: {
+    toolName: string;
+    args?: Record<string, unknown>;
+    state: string;
+    result?: unknown;
+  };
+}
+
+export function getDisplayInfo(toolName: string, args?: Record<string, unknown>) {
+  const path = (args?.path as string) || "";
+  const fileName = path.split("/").pop() || path;
+  const command = args?.command as string | undefined;
+
+  if (toolName === "str_replace_editor") {
+    switch (command) {
+      case "create":
+        return { label: `Creating ${fileName}`, Icon: FilePlus };
+      case "str_replace":
+        return { label: `Editing ${fileName}`, Icon: FileEdit };
+      case "insert":
+        return { label: `Editing ${fileName}`, Icon: FileEdit };
+      case "view":
+        return { label: `Reading ${fileName}`, Icon: Eye };
+      default:
+        return { label: `Modifying ${fileName}`, Icon: FileEdit };
+    }
+  }
+
+  if (toolName === "file_manager") {
+    switch (command) {
+      case "rename":
+        const newPath = (args?.new_path as string) || "";
+        const newName = newPath.split("/").pop() || newPath;
+        return { label: `Renaming ${fileName} → ${newName}`, Icon: FolderInput };
+      case "delete":
+        return { label: `Deleting ${fileName}`, Icon: FileX };
+      default:
+        return { label: `Managing ${fileName}`, Icon: FileEdit };
+    }
+  }
+
+  return { label: toolName, Icon: FileEdit };
+}
+
+export function ToolInvocationDisplay({ toolInvocation }: ToolInvocationDisplayProps) {
+  const { label, Icon } = getDisplayInfo(toolInvocation.toolName, toolInvocation.args);
+  const isDone = toolInvocation.state === "result" && toolInvocation.result;
+
+  return (
+    <div className="inline-flex items-center gap-2 mt-2 px-3 py-1.5 bg-neutral-50 rounded-lg text-xs font-medium border border-neutral-200">
+      {isDone ? (
+        <>
+          <div className="w-2 h-2 rounded-full bg-emerald-500" />
+          <Icon className="w-3 h-3 text-neutral-500" />
+          <span className="text-neutral-700">{label}</span>
+        </>
+      ) : (
+        <>
+          <Loader2 className="w-3 h-3 animate-spin text-blue-600" />
+          <Icon className="w-3 h-3 text-neutral-500" />
+          <span className="text-neutral-700">{label}</span>
+        </>
+      )}
+    </div>
+  );
+}
